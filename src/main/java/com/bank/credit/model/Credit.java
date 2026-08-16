@@ -33,6 +33,8 @@ public class Credit {
 
     private CreditStatus status;
 
+    private Instant dueDate;
+
     private Instant createdAt;
 
     private Instant updatedAt;

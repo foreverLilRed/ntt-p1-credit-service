@@ -34,4 +34,6 @@ public class CreditCardMovement {
     private BigDecimal balanceAfter;
 
     private Instant occurredAt;
+
+    private String payerCustomerId;
 }

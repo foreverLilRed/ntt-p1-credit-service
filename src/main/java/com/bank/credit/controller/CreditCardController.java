@@ -103,7 +103,7 @@ public class CreditCardController {
     }
 
     @PostMapping("/{id}/payments")
-    @Operation(summary = "Pay credit card")
+    @Operation(summary = "Pay credit card (owner or third party via payerCustomerId)")
     public Single<CreditCardResponse> pay(@PathVariable String id,
                                           @Valid @RequestBody TransactionRequest request) {
         return creditCardService.pay(id, request);

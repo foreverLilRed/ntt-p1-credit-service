@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /**
  * Payload to create or update a credit card.
@@ -32,4 +33,6 @@ public class CreditCardRequest {
     private BigDecimal creditLimit;
 
     private CreditCardStatus status;
+
+    private Instant dueDate;
 }

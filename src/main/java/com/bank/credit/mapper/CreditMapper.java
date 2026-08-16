@@ -1,5 +1,6 @@
 package com.bank.credit.mapper;
 
+import com.bank.credit.service.OverdueEvaluator;
 import com.bank.credit.dto.BalanceResponse;
 import com.bank.credit.dto.CreditCardMovementRequest;
 import com.bank.credit.dto.CreditCardMovementResponse;
@@ -29,12 +30,14 @@ public final class CreditMapper {
 
     public static Credit toCreditEntity(CreditRequest request) {
         Instant now = Instant.now();
+        Instant due = request.getDueDate() != null ? request.getDueDate() : OverdueEvaluator.defaultDueDate(now);
         return Credit.builder()
                 .customerId(request.getCustomerId())
                 .creditType(request.getCreditType())
                 .principalAmount(request.getPrincipalAmount())
                 .outstandingBalance(request.getPrincipalAmount())
                 .status(request.getStatus() != null ? request.getStatus() : CreditStatus.ACTIVE)
+                .dueDate(due)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -45,6 +48,9 @@ public final class CreditMapper {
         credit.setPrincipalAmount(request.getPrincipalAmount());
         if (request.getStatus() != null) {
             credit.setStatus(request.getStatus());
+        }
+        if (request.getDueDate() != null) {
+            credit.setDueDate(request.getDueDate());
         }
         credit.setUpdatedAt(Instant.now());
         return credit;
@@ -58,6 +64,8 @@ public final class CreditMapper {
                 .principalAmount(credit.getPrincipalAmount())
                 .outstandingBalance(credit.getOutstandingBalance())
                 .status(credit.getStatus())
+                .dueDate(credit.getDueDate())
+                .overdue(OverdueEvaluator.isOverdue(credit, Instant.now()))
                 .createdAt(credit.getCreatedAt())
                 .updatedAt(credit.getUpdatedAt())
                 .build();
@@ -74,12 +82,14 @@ public final class CreditMapper {
 
     public static CreditCard toCreditCardEntity(CreditCardRequest request) {
         Instant now = Instant.now();
+        Instant due = request.getDueDate() != null ? request.getDueDate() : OverdueEvaluator.defaultDueDate(now);
         return CreditCard.builder()
                 .customerId(request.getCustomerId())
                 .cardType(request.getCardType())
                 .creditLimit(request.getCreditLimit())
                 .currentBalance(BigDecimal.ZERO)
                 .status(request.getStatus() != null ? request.getStatus() : CreditCardStatus.ACTIVE)
+                .dueDate(due)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -90,6 +100,9 @@ public final class CreditMapper {
         card.setCreditLimit(request.getCreditLimit());
         if (request.getStatus() != null) {
             card.setStatus(request.getStatus());
+        }
+        if (request.getDueDate() != null) {
+            card.setDueDate(request.getDueDate());
         }
         card.setUpdatedAt(Instant.now());
         return card;
@@ -105,6 +118,8 @@ public final class CreditMapper {
                 .currentBalance(card.getCurrentBalance())
                 .availableCredit(available)
                 .status(card.getStatus())
+                .dueDate(card.getDueDate())
+                .overdue(OverdueEvaluator.isOverdue(card, Instant.now()))
                 .createdAt(card.getCreatedAt())
                 .updatedAt(card.getUpdatedAt())
                 .build();

@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /**
  * Payload to create or update a loan credit.
@@ -32,4 +33,6 @@ public class CreditRequest {
     private BigDecimal principalAmount;
 
     private CreditStatus status;
+
+    private Instant dueDate;
 }

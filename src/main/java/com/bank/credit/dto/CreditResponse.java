@@ -25,6 +25,8 @@ public class CreditResponse {
     private BigDecimal principalAmount;
     private BigDecimal outstandingBalance;
     private CreditStatus status;
+    private Instant dueDate;
+    private boolean overdue;
     private Instant createdAt;
     private Instant updatedAt;
 }

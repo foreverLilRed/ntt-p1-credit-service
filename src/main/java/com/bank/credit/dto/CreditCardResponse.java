@@ -26,6 +26,8 @@ public class CreditCardResponse {
     private BigDecimal currentBalance;
     private BigDecimal availableCredit;
     private CreditCardStatus status;
+    private Instant dueDate;
+    private boolean overdue;
     private Instant createdAt;
     private Instant updatedAt;
 }

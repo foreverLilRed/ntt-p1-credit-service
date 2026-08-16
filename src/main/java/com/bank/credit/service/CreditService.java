@@ -38,13 +38,17 @@ public class CreditService {
     private final CreditMovementRepository movementRepository;
     private final CustomerClient customerClient;
     private final CreditEligibilityValidator eligibilityValidator;
+    private final OverdueDebtGuard overdueDebtGuard;
+    private final DebtStatusPublisher debtStatusPublisher;
 
     public Single<CreditResponse> create(CreditRequest request) {
         log.info("Creating credit type={} for customerId={}", request.getCreditType(), request.getCustomerId());
         return RxJava3Adapter.monoToSingle(
                 customerClient.findById(request.getCustomerId())
-                        .flatMap(customer -> eligibilityValidator.validateCreditCreation(customer, request)
+                        .flatMap(customer -> overdueDebtGuard.rejectIfOverdue(customer.getId())
+                                .then(eligibilityValidator.validateCreditCreation(customer, request))
                                 .then(Mono.defer(() -> creditRepository.save(CreditMapper.toCreditEntity(request)))))
+                        .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved))
                         .map(CreditMapper::toCreditResponse)
         );
     }
@@ -66,6 +70,7 @@ public class CreditService {
                                 .flatMap(customer -> eligibilityValidator.validateCreditUpdate(customer, request)
                                         .then(Mono.defer(() -> creditRepository.save(
                                                 CreditMapper.applyCreditUpdate(credit, request))))))
+                        .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved))
                         .map(CreditMapper::toCreditResponse)
         );
     }
@@ -80,7 +85,7 @@ public class CreditService {
 
     public Single<CreditResponse> pay(String id, TransactionRequest request) {
         return RxJava3Adapter.monoToSingle(
-                applyCreditMovement(id, request.getAmount(), CreditMovementType.PAYMENT)
+                applyCreditMovement(id, request.getAmount(), CreditMovementType.PAYMENT, request.getPayerCustomerId())
                         .map(CreditMapper::toCreditResponse)
         );
     }
@@ -90,7 +95,8 @@ public class CreditService {
                 .switchIfEmpty(Mono.error(new BusinessException("Credit not found", HttpStatus.NOT_FOUND)));
     }
 
-    private Mono<Credit> applyCreditMovement(String creditId, BigDecimal amount, CreditMovementType movementType) {
+    private Mono<Credit> applyCreditMovement(String creditId, BigDecimal amount, CreditMovementType movementType,
+                                             String payerCustomerId) {
         return findCredit(creditId)
                 .flatMap(credit -> {
                     if (credit.getStatus() != CreditStatus.ACTIVE) {
@@ -108,12 +114,15 @@ public class CreditService {
                     CreditMovement movement = CreditMovement.builder()
                             .creditId(credit.getId())
                             .customerId(credit.getCustomerId())
+                            .payerCustomerId(payerCustomerId)
                             .movementType(movementType)
                             .amount(amount)
                             .balanceAfter(newBalance)
                             .occurredAt(Instant.now())
                             .build();
-                    return movementRepository.save(movement).then(creditRepository.save(credit));
+                    return movementRepository.save(movement)
+                            .then(creditRepository.save(credit))
+                            .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved));
                 });
     }
 }

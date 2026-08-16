@@ -40,14 +40,18 @@ public class CreditCardService {
     private final CreditCardMovementRepository movementRepository;
     private final CustomerClient customerClient;
     private final CreditEligibilityValidator eligibilityValidator;
+    private final OverdueDebtGuard overdueDebtGuard;
+    private final DebtStatusPublisher debtStatusPublisher;
 
     public Single<CreditCardResponse> create(CreditCardRequest request) {
         log.info("Creating credit card type={} for customerId={}", request.getCardType(), request.getCustomerId());
         return RxJava3Adapter.monoToSingle(
                 customerClient.findById(request.getCustomerId())
-                        .flatMap(customer -> eligibilityValidator.validateCreditCardCreation(customer, request)
+                        .flatMap(customer -> overdueDebtGuard.rejectIfOverdue(customer.getId())
+                                .then(eligibilityValidator.validateCreditCardCreation(customer, request))
                                 .then(Mono.defer(() ->
                                         creditCardRepository.save(CreditMapper.toCreditCardEntity(request)))))
+                        .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved))
                         .map(CreditMapper::toCreditCardResponse)
         );
     }
@@ -69,6 +73,7 @@ public class CreditCardService {
                                 .flatMap(customer -> eligibilityValidator.validateCreditCardCreation(customer, request)
                                         .then(Mono.defer(() -> creditCardRepository.save(
                                                 CreditMapper.applyCreditCardUpdate(card, request))))))
+                        .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved))
                         .map(CreditMapper::toCreditCardResponse)
         );
     }
@@ -85,14 +90,14 @@ public class CreditCardService {
 
     public Single<CreditCardResponse> purchase(String id, TransactionRequest request) {
         return RxJava3Adapter.monoToSingle(
-                applyCardMovement(id, request.getAmount(), CreditCardMovementType.PURCHASE)
+                applyCardMovement(id, request.getAmount(), CreditCardMovementType.PURCHASE, request.getPayerCustomerId())
                         .map(CreditMapper::toCreditCardResponse)
         );
     }
 
     public Single<CreditCardResponse> pay(String id, TransactionRequest request) {
         return RxJava3Adapter.monoToSingle(
-                applyCardMovement(id, request.getAmount(), CreditCardMovementType.PAYMENT)
+                applyCardMovement(id, request.getAmount(), CreditCardMovementType.PAYMENT, request.getPayerCustomerId())
                         .map(CreditMapper::toCreditCardResponse)
         );
     }
@@ -102,7 +107,8 @@ public class CreditCardService {
                 .switchIfEmpty(Mono.error(new BusinessException("Credit card not found", HttpStatus.NOT_FOUND)));
     }
 
-    private Mono<CreditCard> applyCardMovement(String cardId, BigDecimal amount, CreditCardMovementType movementType) {
+    private Mono<CreditCard> applyCardMovement(String cardId, BigDecimal amount, CreditCardMovementType movementType,
+                                               String payerCustomerId) {
         return findCreditCard(cardId)
                 .flatMap(card -> {
                     if (card.getStatus() != CreditCardStatus.ACTIVE) {
@@ -125,12 +131,15 @@ public class CreditCardService {
                     CreditCardMovement movement = CreditCardMovement.builder()
                             .creditCardId(card.getId())
                             .customerId(card.getCustomerId())
+                            .payerCustomerId(payerCustomerId)
                             .movementType(movementType)
                             .amount(amount)
                             .balanceAfter(newBalance)
                             .occurredAt(Instant.now())
                             .build();
-                    return movementRepository.save(movement).then(creditCardRepository.save(card));
+                    return movementRepository.save(movement)
+                            .then(creditCardRepository.save(card))
+                            .flatMap(saved -> debtStatusPublisher.publish(saved.getCustomerId()).thenReturn(saved));
                 });
     }
 

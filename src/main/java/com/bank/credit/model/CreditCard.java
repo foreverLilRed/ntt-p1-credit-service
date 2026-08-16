@@ -34,6 +34,8 @@ public class CreditCard {
 
     private CreditCardStatus status;
 
+    private Instant dueDate;
+
     private Instant createdAt;
 
     private Instant updatedAt;
