@@ -47,9 +47,9 @@ class CreditAnalyticsServiceTest {
                 Credit.builder().id("1").creditType(CreditType.PERSONAL).build()));
         when(creditCardRepository.findAll()).thenReturn(Flux.just(
                 CreditCard.builder().id("c1").cardType(CreditCardType.PERSONAL).build()));
-        when(creditMovementRepository.findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(any(), any()))
+        when(creditMovementRepository.findInRange(any(), any()))
                 .thenReturn(Flux.empty());
-        when(creditCardMovementRepository.findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(any(), any()))
+        when(creditCardMovementRepository.findInRange(any(), any()))
                 .thenReturn(Flux.empty());
 
         TestObserver<CreditProductMetricDto> observer = creditAnalyticsService
@@ -67,10 +67,10 @@ class CreditAnalyticsServiceTest {
                 Credit.builder().id("1").creditType(CreditType.PERSONAL).build()));
         when(creditCardRepository.findAll()).thenReturn(Flux.just(
                 CreditCard.builder().id("c1").cardType(CreditCardType.PERSONAL).build()));
-        when(creditMovementRepository.findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(any(), any()))
+        when(creditMovementRepository.findInRange(any(), any()))
                 .thenReturn(Flux.just(CreditMovement.builder()
                         .creditId("1").amount(new BigDecimal("40")).build()));
-        when(creditCardMovementRepository.findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(any(), any()))
+        when(creditCardMovementRepository.findInRange(any(), any()))
                 .thenReturn(Flux.just(CreditCardMovement.builder()
                         .creditCardId("c1").amount(new BigDecimal("15")).build()));
 
