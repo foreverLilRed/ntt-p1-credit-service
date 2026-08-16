@@ -1,7 +1,9 @@
 package com.bank.credit.service;
 
 import com.bank.credit.client.CustomerClient;
+import com.bank.credit.dto.ActiveCardResponse;
 import com.bank.credit.dto.BalanceResponse;
+import com.bank.credit.dto.CreditCardMovementResponse;
 import com.bank.credit.dto.CreditCardRequest;
 import com.bank.credit.dto.CreditCardResponse;
 import com.bank.credit.dto.TransactionRequest;
@@ -130,5 +132,47 @@ public class CreditCardService {
                             .build();
                     return movementRepository.save(movement).then(creditCardRepository.save(card));
                 });
+    }
+
+    /**
+     * Lists credit cards of a customer.
+     *
+     * @param customerId customer identifier
+     * @return card stream
+     */
+    public Observable<CreditCardResponse> findByCustomerId(String customerId) {
+        return RxJava3Adapter.fluxToObservable(
+                creditCardRepository.findByCustomerId(customerId).map(CreditMapper::toCreditCardResponse)
+        );
+    }
+
+    /**
+     * Indicates whether the customer has at least one ACTIVE credit card.
+     *
+     * @param customerId customer identifier
+     * @return active-card flag
+     */
+    public Single<ActiveCardResponse> hasActiveCard(String customerId) {
+        return RxJava3Adapter.monoToSingle(
+                creditCardRepository.findByCustomerIdAndStatus(customerId, CreditCardStatus.ACTIVE)
+                        .hasElements()
+                        .map(has -> ActiveCardResponse.builder().hasActiveCreditCard(has).build())
+        );
+    }
+
+    /**
+     * Returns the most recent credit-card movements of a customer.
+     *
+     * @param customerId customer identifier
+     * @param limit      max items
+     * @return movement stream
+     */
+    public Observable<CreditCardMovementResponse> lastMovements(String customerId, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 50));
+        return RxJava3Adapter.fluxToObservable(
+                movementRepository.findByCustomerIdOrderByOccurredAtDesc(customerId)
+                        .take(safeLimit)
+                        .map(CreditMapper::toCreditCardMovementResponse)
+        );
     }
 }

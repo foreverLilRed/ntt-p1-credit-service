@@ -1,6 +1,8 @@
 package com.bank.credit.controller;
 
+import com.bank.credit.dto.ActiveCardResponse;
 import com.bank.credit.dto.BalanceResponse;
+import com.bank.credit.dto.CreditCardMovementResponse;
 import com.bank.credit.dto.CreditCardRequest;
 import com.bank.credit.dto.CreditCardResponse;
 import com.bank.credit.dto.TransactionRequest;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,6 +48,25 @@ public class CreditCardController {
     @Operation(summary = "List credit cards")
     public Observable<CreditCardResponse> findAll() {
         return creditCardService.findAll();
+    }
+
+    @GetMapping("/customer/{customerId}")
+    @Operation(summary = "List credit cards of a customer")
+    public Observable<CreditCardResponse> findByCustomer(@PathVariable String customerId) {
+        return creditCardService.findByCustomerId(customerId);
+    }
+
+    @GetMapping("/customer/{customerId}/active")
+    @Operation(summary = "Check if customer has an active credit card")
+    public Single<ActiveCardResponse> hasActive(@PathVariable String customerId) {
+        return creditCardService.hasActiveCard(customerId);
+    }
+
+    @GetMapping("/customer/{customerId}/last-movements")
+    @Operation(summary = "Last credit card movements of a customer")
+    public Observable<CreditCardMovementResponse> lastMovements(@PathVariable String customerId,
+                                                                @RequestParam(defaultValue = "10") int limit) {
+        return creditCardService.lastMovements(customerId, limit);
     }
 
     @GetMapping("/{id}")

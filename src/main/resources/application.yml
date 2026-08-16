@@ -13,3 +13,9 @@ spring.data.mongodb.uri: mongodb://localhost:27017/banking_credits
 services:
   customer:
     base-url: http://localhost:8081
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+    enabled: ${EUREKA_ENABLED:true}

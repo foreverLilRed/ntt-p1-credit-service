@@ -12,4 +12,9 @@ import reactor.core.publisher.Flux;
 public interface CreditCardMovementRepository extends ReactiveMongoRepository<CreditCardMovement, String> {
 
     Flux<CreditCardMovement> findByCreditCardIdOrderByOccurredAtDesc(String creditCardId);
+
+    Flux<CreditCardMovement> findByCustomerIdOrderByOccurredAtDesc(String customerId);
+
+    Flux<CreditCardMovement> findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(
+            java.time.Instant from, java.time.Instant to);
 }

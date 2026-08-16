@@ -4,7 +4,6 @@ import com.bank.credit.dto.CreditCardRequest;
 import com.bank.credit.dto.CreditRequest;
 import com.bank.credit.dto.CustomerDto;
 import com.bank.credit.exception.BusinessException;
-import com.bank.credit.model.CreditCardType;
 import com.bank.credit.model.CreditType;
 import com.bank.credit.repository.CreditRepository;
 import lombok.RequiredArgsConstructor;
