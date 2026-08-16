@@ -13,6 +13,12 @@ paths:
       responses:
         '200':
           description: Credit list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditResponse'
     post:
       tags: [Credits]
       summary: Create credit
@@ -25,6 +31,22 @@ paths:
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditResponse'
+        '400':
+          description: Validation or eligibility error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credits/{id}:
     get:
       tags: [Credits]
@@ -34,6 +56,16 @@ paths:
       responses:
         '200':
           description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditResponse'
+        '404':
+          description: Credit not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     put:
       tags: [Credits]
       summary: Update credit
@@ -48,6 +80,22 @@ paths:
       responses:
         '200':
           description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Credit not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
       tags: [Credits]
       summary: Delete credit
@@ -56,6 +104,12 @@ paths:
       responses:
         '204':
           description: Deleted
+        '404':
+          description: Credit not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credits/{id}/balance:
     get:
       tags: [Credits]
@@ -65,6 +119,16 @@ paths:
       responses:
         '200':
           description: Balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+        '404':
+          description: Credit not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credits/{id}/payments:
     post:
       tags: [Credits]
@@ -80,6 +144,22 @@ paths:
       responses:
         '200':
           description: Payment applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditResponse'
+        '400':
+          description: Inactive credit or payment exceeds outstanding balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Credit not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credits/{creditId}/movements:
     get:
       tags: [Credit Movements]
@@ -93,6 +173,12 @@ paths:
       responses:
         '200':
           description: Movement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditMovementResponse'
   /api/v1/credit-cards:
     get:
       tags: [Credit Cards]
@@ -100,6 +186,12 @@ paths:
       responses:
         '200':
           description: Credit card list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardResponse'
     post:
       tags: [Credit Cards]
       summary: Create credit card
@@ -112,6 +204,22 @@ paths:
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardResponse'
+        '400':
+          description: Validation or eligibility error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-cards/{id}:
     get:
       tags: [Credit Cards]
@@ -121,6 +229,16 @@ paths:
       responses:
         '200':
           description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardResponse'
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     put:
       tags: [Credit Cards]
       summary: Update credit card
@@ -135,6 +253,22 @@ paths:
       responses:
         '200':
           description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
       tags: [Credit Cards]
       summary: Delete credit card
@@ -143,6 +277,12 @@ paths:
       responses:
         '204':
           description: Deleted
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-cards/{id}/balance:
     get:
       tags: [Credit Cards]
@@ -152,6 +292,16 @@ paths:
       responses:
         '200':
           description: Balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-cards/{id}/purchases:
     post:
       tags: [Credit Cards]
@@ -167,6 +317,22 @@ paths:
       responses:
         '200':
           description: Purchase applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardResponse'
+        '400':
+          description: Exceeds credit limit or card inactive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-cards/{id}/payments:
     post:
       tags: [Credit Cards]
@@ -182,6 +348,22 @@ paths:
       responses:
         '200':
           description: Payment applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardResponse'
+        '400':
+          description: Payment exceeds current balance or card inactive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Credit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-cards/{creditCardId}/movements:
     get:
       tags: [Credit Card Movements]
@@ -195,6 +377,12 @@ paths:
       responses:
         '200':
           description: Movement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardMovementResponse'
   /api/v1/credit-movements:
     get:
       tags: [Credit Movements]
@@ -202,6 +390,12 @@ paths:
       responses:
         '200':
           description: Movement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditMovementResponse'
     post:
       tags: [Credit Movements]
       summary: Create credit movement
@@ -214,6 +408,79 @@ paths:
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditMovementResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/credit-movements/{id}:
+    get:
+      tags: [Credit Movements]
+      summary: Get credit movement by id
+      parameters:
+        - $ref: '#/components/parameters/CreditMovementId'
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditMovementResponse'
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Credit Movements]
+      summary: Update credit movement
+      parameters:
+        - $ref: '#/components/parameters/CreditMovementId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditMovementRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditMovementResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Credit Movements]
+      summary: Delete credit movement
+      parameters:
+        - $ref: '#/components/parameters/CreditMovementId'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/credit-card-movements:
     get:
       tags: [Credit Card Movements]
@@ -221,6 +488,12 @@ paths:
       responses:
         '200':
           description: Movement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardMovementResponse'
     post:
       tags: [Credit Card Movements]
       summary: Create credit card movement
@@ -233,6 +506,79 @@ paths:
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardMovementResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/credit-card-movements/{id}:
+    get:
+      tags: [Credit Card Movements]
+      summary: Get credit card movement by id
+      parameters:
+        - $ref: '#/components/parameters/CreditCardMovementId'
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardMovementResponse'
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Credit Card Movements]
+      summary: Update credit card movement
+      parameters:
+        - $ref: '#/components/parameters/CreditCardMovementId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardMovementRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardMovementResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Credit Card Movements]
+      summary: Delete credit card movement
+      parameters:
+        - $ref: '#/components/parameters/CreditCardMovementId'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: Movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   parameters:
     CreditId:
@@ -242,6 +588,18 @@ components:
       schema:
         type: string
     CreditCardId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    CreditMovementId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    CreditCardMovementId:
       name: id
       in: path
       required: true
@@ -278,6 +636,27 @@ components:
           type: number
         status:
           $ref: '#/components/schemas/CreditStatus'
+    CreditResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        creditType:
+          $ref: '#/components/schemas/CreditType'
+        principalAmount:
+          type: number
+        outstandingBalance:
+          type: number
+        status:
+          $ref: '#/components/schemas/CreditStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     CreditCardRequest:
       type: object
       required: [customerId, cardType, creditLimit]
@@ -290,6 +669,40 @@ components:
           type: number
         status:
           $ref: '#/components/schemas/CreditCardStatus'
+    CreditCardResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        cardType:
+          $ref: '#/components/schemas/CreditCardType'
+        creditLimit:
+          type: number
+        currentBalance:
+          type: number
+        availableCredit:
+          type: number
+        status:
+          $ref: '#/components/schemas/CreditCardStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BalanceResponse:
+      type: object
+      properties:
+        productId:
+          type: string
+        customerId:
+          type: string
+        outstandingBalance:
+          type: number
+        availableCredit:
+          type: number
     TransactionRequest:
       type: object
       required: [amount]
@@ -308,6 +721,24 @@ components:
           $ref: '#/components/schemas/CreditMovementType'
         amount:
           type: number
+    CreditMovementResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        creditId:
+          type: string
+        customerId:
+          type: string
+        movementType:
+          $ref: '#/components/schemas/CreditMovementType'
+        amount:
+          type: number
+        balanceAfter:
+          type: number
+        occurredAt:
+          type: string
+          format: date-time
     CreditCardMovementRequest:
       type: object
       required: [creditCardId, customerId, movementType, amount]
@@ -320,3 +751,35 @@ components:
           $ref: '#/components/schemas/CreditCardMovementType'
         amount:
           type: number
+    CreditCardMovementResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        creditCardId:
+          type: string
+        customerId:
+          type: string
+        movementType:
+          $ref: '#/components/schemas/CreditCardMovementType'
+        amount:
+          type: number
+        balanceAfter:
+          type: number
+        occurredAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
