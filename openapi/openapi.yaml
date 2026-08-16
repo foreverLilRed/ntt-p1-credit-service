@@ -1,0 +1,322 @@
+openapi: 3.0.3
+info:
+  title: Credit Service API
+  description: Active products - personal/business credits and credit cards
+  version: 1.0.0
+servers:
+  - url: http://localhost:8083
+paths:
+  /api/v1/credits:
+    get:
+      tags: [Credits]
+      summary: List credits
+      responses:
+        '200':
+          description: Credit list
+    post:
+      tags: [Credits]
+      summary: Create credit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditRequest'
+      responses:
+        '201':
+          description: Created
+  /api/v1/credits/{id}:
+    get:
+      tags: [Credits]
+      summary: Get credit by id
+      parameters:
+        - $ref: '#/components/parameters/CreditId'
+      responses:
+        '200':
+          description: Found
+    put:
+      tags: [Credits]
+      summary: Update credit
+      parameters:
+        - $ref: '#/components/parameters/CreditId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditRequest'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags: [Credits]
+      summary: Delete credit
+      parameters:
+        - $ref: '#/components/parameters/CreditId'
+      responses:
+        '204':
+          description: Deleted
+  /api/v1/credits/{id}/balance:
+    get:
+      tags: [Credits]
+      summary: Get outstanding balance
+      parameters:
+        - $ref: '#/components/parameters/CreditId'
+      responses:
+        '200':
+          description: Balance
+  /api/v1/credits/{id}/payments:
+    post:
+      tags: [Credits]
+      summary: Pay credit
+      parameters:
+        - $ref: '#/components/parameters/CreditId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Payment applied
+  /api/v1/credits/{creditId}/movements:
+    get:
+      tags: [Credit Movements]
+      summary: List movements of a credit
+      parameters:
+        - name: creditId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Movement list
+  /api/v1/credit-cards:
+    get:
+      tags: [Credit Cards]
+      summary: List credit cards
+      responses:
+        '200':
+          description: Credit card list
+    post:
+      tags: [Credit Cards]
+      summary: Create credit card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardRequest'
+      responses:
+        '201':
+          description: Created
+  /api/v1/credit-cards/{id}:
+    get:
+      tags: [Credit Cards]
+      summary: Get credit card by id
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      responses:
+        '200':
+          description: Found
+    put:
+      tags: [Credit Cards]
+      summary: Update credit card
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardRequest'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags: [Credit Cards]
+      summary: Delete credit card
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      responses:
+        '204':
+          description: Deleted
+  /api/v1/credit-cards/{id}/balance:
+    get:
+      tags: [Credit Cards]
+      summary: Get balance and available credit
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      responses:
+        '200':
+          description: Balance
+  /api/v1/credit-cards/{id}/purchases:
+    post:
+      tags: [Credit Cards]
+      summary: Charge purchase
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Purchase applied
+  /api/v1/credit-cards/{id}/payments:
+    post:
+      tags: [Credit Cards]
+      summary: Pay credit card
+      parameters:
+        - $ref: '#/components/parameters/CreditCardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Payment applied
+  /api/v1/credit-cards/{creditCardId}/movements:
+    get:
+      tags: [Credit Card Movements]
+      summary: List movements of a credit card
+      parameters:
+        - name: creditCardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Movement list
+  /api/v1/credit-movements:
+    get:
+      tags: [Credit Movements]
+      summary: List all credit movements
+      responses:
+        '200':
+          description: Movement list
+    post:
+      tags: [Credit Movements]
+      summary: Create credit movement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditMovementRequest'
+      responses:
+        '201':
+          description: Created
+  /api/v1/credit-card-movements:
+    get:
+      tags: [Credit Card Movements]
+      summary: List all credit card movements
+      responses:
+        '200':
+          description: Movement list
+    post:
+      tags: [Credit Card Movements]
+      summary: Create credit card movement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardMovementRequest'
+      responses:
+        '201':
+          description: Created
+components:
+  parameters:
+    CreditId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    CreditCardId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    CreditType:
+      type: string
+      enum: [PERSONAL, BUSINESS]
+    CreditStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, CLOSED]
+    CreditCardType:
+      type: string
+      enum: [PERSONAL, BUSINESS]
+    CreditCardStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, CLOSED]
+    CreditMovementType:
+      type: string
+      enum: [DISBURSEMENT, PAYMENT]
+    CreditCardMovementType:
+      type: string
+      enum: [PURCHASE, PAYMENT]
+    CreditRequest:
+      type: object
+      required: [customerId, creditType, principalAmount]
+      properties:
+        customerId:
+          type: string
+        creditType:
+          $ref: '#/components/schemas/CreditType'
+        principalAmount:
+          type: number
+        status:
+          $ref: '#/components/schemas/CreditStatus'
+    CreditCardRequest:
+      type: object
+      required: [customerId, cardType, creditLimit]
+      properties:
+        customerId:
+          type: string
+        cardType:
+          $ref: '#/components/schemas/CreditCardType'
+        creditLimit:
+          type: number
+        status:
+          $ref: '#/components/schemas/CreditCardStatus'
+    TransactionRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: number
+    CreditMovementRequest:
+      type: object
+      required: [creditId, customerId, movementType, amount]
+      properties:
+        creditId:
+          type: string
+        customerId:
+          type: string
+        movementType:
+          $ref: '#/components/schemas/CreditMovementType'
+        amount:
+          type: number
+    CreditCardMovementRequest:
+      type: object
+      required: [creditCardId, customerId, movementType, amount]
+      properties:
+        creditCardId:
+          type: string
+        customerId:
+          type: string
+        movementType:
+          $ref: '#/components/schemas/CreditCardMovementType'
+        amount:
+          type: number
