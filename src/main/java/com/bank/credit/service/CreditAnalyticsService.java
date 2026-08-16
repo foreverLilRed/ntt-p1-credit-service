@@ -46,10 +46,10 @@ public class CreditAnalyticsService {
                                 creditRepository.findAll().collectList(),
                                 creditCardRepository.findAll().collectList(),
                                 creditMovementRepository
-                                        .findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(from, to)
+                                        .findInRange(from, to)
                                         .collectList(),
                                 creditCardMovementRepository
-                                        .findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(from, to)
+                                        .findInRange(from, to)
                                         .collectList()
                         )
                         .flatMapMany(tuple -> {

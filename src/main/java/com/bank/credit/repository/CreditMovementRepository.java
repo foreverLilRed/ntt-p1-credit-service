@@ -9,10 +9,8 @@ import reactor.core.publisher.Flux;
  * Reactive repository for loan credit movements.
  */
 @Repository
-public interface CreditMovementRepository extends ReactiveMongoRepository<CreditMovement, String> {
+public interface CreditMovementRepository
+        extends ReactiveMongoRepository<CreditMovement, String>, CreditMovementRepositoryCustom {
 
     Flux<CreditMovement> findByCreditIdOrderByOccurredAtDesc(String creditId);
-
-    Flux<CreditMovement> findByOccurredAtGreaterThanEqualAndOccurredAtLessThan(
-            java.time.Instant from, java.time.Instant to);
 }
